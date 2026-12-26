@@ -1,0 +1,3 @@
+{
+  "install": "uv sync --project backend --extra dev && CI=true pnpm --dir frontend install --frozen-lockfile --allow-build @biomejs/biome --allow-build esbuild --allow-build '!msw' && pnpm --dir frontend build"
+}

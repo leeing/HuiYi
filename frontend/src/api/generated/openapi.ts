@@ -4,6 +4,40 @@
  */
 
 export interface paths {
+    "/api/app_config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** App Config */
+        get: operations["app_config_api_app_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profiles */
+        get: operations["profiles_api_profiles_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/register": {
         parameters: {
             query?: never;
@@ -72,6 +106,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/book_metadata/{book_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Book Metadata */
+        get: operations["book_metadata_api_book_metadata__book_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/upload": {
         parameters: {
             query?: never;
@@ -83,6 +134,41 @@ export interface paths {
         put?: never;
         /** Upload */
         post: operations["upload_api_upload_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/book/{book_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Book */
+        delete: operations["delete_book_api_book__book_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Book */
+        patch: operations["update_book_api_book__book_id__patch"];
+        trace?: never;
+    };
+    "/api/book/{book_id}/download": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download Book */
+        get: operations["download_book_api_book__book_id__download_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -103,7 +189,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update User Profile */
+        patch: operations["update_user_profile_api_user_profile_patch"];
         trace?: never;
     };
     "/api/current_book": {
@@ -157,6 +244,248 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/chat/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Sessions */
+        get: operations["get_sessions_api_chat_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/sessions/{session_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Session Messages */
+        get: operations["get_session_messages_api_chat_sessions__session_id__messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/chat/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Session */
+        delete: operations["delete_session_api_chat_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm_config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Llm Config */
+        get: operations["read_llm_config_api_llm_config_get"];
+        /** Save Llm Config */
+        put: operations["save_llm_config_api_llm_config_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/llm_config/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Test Llm Endpoint */
+        post: operations["test_llm_endpoint_api_llm_config_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public_library": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Public Library */
+        get: operations["list_public_library_api_public_library_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/public_library/{slug}/add": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Public Book To Shelf */
+        post: operations["add_public_book_to_shelf_api_public_library__slug__add_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/highlights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Highlights */
+        get: operations["list_highlights_api_highlights_get"];
+        put?: never;
+        /** Create Highlight */
+        post: operations["create_highlight_api_highlights_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/highlights/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Export Highlights */
+        get: operations["export_highlights_api_highlights_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/highlights/{highlight_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Highlight */
+        delete: operations["delete_highlight_api_highlights__highlight_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Highlight */
+        patch: operations["update_highlight_api_highlights__highlight_id__patch"];
+        trace?: never;
+    };
+    "/api/bookmarks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Bookmarks */
+        get: operations["list_bookmarks_api_bookmarks_get"];
+        put?: never;
+        /** Create Bookmark */
+        post: operations["create_bookmark_api_bookmarks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/bookmarks/{bookmark_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Bookmark */
+        delete: operations["delete_bookmark_api_bookmarks__bookmark_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reading_activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reading Activity */
+        post: operations["reading_activity_api_reading_activity_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Stats */
+        get: operations["stats_api_stats_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/{full_path}": {
         parameters: {
             query?: never;
@@ -181,6 +510,28 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AddPublicBookRequest */
+        AddPublicBookRequest: {
+            /** User Id */
+            user_id: string;
+        };
+        /** AddPublicBookResponse */
+        AddPublicBookResponse: {
+            /** Message */
+            message: string;
+            /** Book Id */
+            book_id: string;
+            /** Already Existed */
+            already_existed: boolean;
+        };
+        /** AppConfigResponse */
+        AppConfigResponse: {
+            /** Single User Mode */
+            single_user_mode: boolean;
+            /** Has Default Ai Key */
+            has_default_ai_key: boolean;
+            default_user?: components["schemas"]["ProfileItem"] | null;
+        };
         /** AuthResponse */
         AuthResponse: {
             /** Message */
@@ -200,11 +551,45 @@ export interface components {
             author: string;
             /** Content */
             content: string;
+            /**
+             * File Type
+             * @default txt
+             */
+            file_type: string;
+            /** Toc */
+            toc?: components["schemas"]["TocItem"][];
+            /**
+             * Current Page
+             * @default 0
+             */
+            current_page: number;
+            /**
+             * Progress
+             * @default 0
+             */
+            progress: number;
         };
         /** BookListResponse */
         BookListResponse: {
             /** Books */
             books: components["schemas"]["BookOut"][];
+        };
+        /** BookMetadataResponse */
+        BookMetadataResponse: {
+            /** Book Id */
+            book_id: string;
+            /** Title */
+            title: string;
+            /** Author */
+            author: string;
+            /** File Type */
+            file_type: string;
+            /** File Size */
+            file_size: number;
+            /** Metadata */
+            metadata?: {
+                [key: string]: unknown;
+            } | null;
         };
         /** BookOut */
         BookOut: {
@@ -216,6 +601,115 @@ export interface components {
             author: string;
             /** Progress */
             progress: number;
+            /**
+             * File Type
+             * @default txt
+             */
+            file_type: string;
+            /**
+             * File Size
+             * @default 0
+             */
+            file_size: number;
+            /**
+             * Current Page
+             * @default 0
+             */
+            current_page: number;
+            /** Last Read At */
+            last_read_at?: string | null;
+            /** Source Slug */
+            source_slug?: string | null;
+        };
+        /** BookUpdateRequest */
+        BookUpdateRequest: {
+            /** Title */
+            title?: string | null;
+            /** Author */
+            author?: string | null;
+        };
+        /** BookmarkCreateRequest */
+        BookmarkCreateRequest: {
+            /** User Id */
+            user_id: string;
+            /** Book Id */
+            book_id: string;
+            /** Page Index */
+            page_index: number;
+            /**
+             * Chapter Title
+             * @default
+             */
+            chapter_title: string;
+            /**
+             * Excerpt
+             * @default
+             */
+            excerpt: string;
+        };
+        /** BookmarkListResponse */
+        BookmarkListResponse: {
+            /** Bookmarks */
+            bookmarks: components["schemas"]["BookmarkOut"][];
+        };
+        /** BookmarkOut */
+        BookmarkOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** Book Id */
+            book_id: string;
+            /** Page Index */
+            page_index: number;
+            /** Chapter Title */
+            chapter_title: string;
+            /** Excerpt */
+            excerpt: string;
+            /** Created At */
+            created_at: string;
+        };
+        /** CalendarBookRef */
+        CalendarBookRef: {
+            /** Book Id */
+            book_id: string;
+            /** Title */
+            title: string;
+        };
+        /** CalendarDay */
+        CalendarDay: {
+            /** Date */
+            date: string;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Pages Read */
+            pages_read: number;
+            /** Books */
+            books?: components["schemas"]["CalendarBookRef"][];
+        };
+        /** ChatMessageListResponse */
+        ChatMessageListResponse: {
+            /** Session Id */
+            session_id: string;
+            /** Title */
+            title: string;
+            /** Book Id */
+            book_id?: string | null;
+            /** Messages */
+            messages?: components["schemas"]["ChatMessageOut"][];
+        };
+        /** ChatMessageOut */
+        ChatMessageOut: {
+            /** Id */
+            id: string;
+            /** Role */
+            role: string;
+            /** Content */
+            content: string;
+            /** Selected Text */
+            selected_text?: string | null;
+            /** Created At */
+            created_at: string;
         };
         /** ChatRequest */
         ChatRequest: {
@@ -231,11 +725,48 @@ export interface components {
              * @default
              */
             book_context: string;
+            /** Session Id */
+            session_id?: string | null;
+            /** Book Id */
+            book_id?: string | null;
+            /** Selected Text */
+            selected_text?: string | null;
         };
         /** ChatResponse */
         ChatResponse: {
             /** Response */
             response: string;
+            /** Session Id */
+            session_id?: string | null;
+            /** Message Id */
+            message_id?: string | null;
+        };
+        /** ChatSessionListResponse */
+        ChatSessionListResponse: {
+            /** Sessions */
+            sessions?: components["schemas"]["ChatSessionOut"][];
+        };
+        /** ChatSessionOut */
+        ChatSessionOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** Book Id */
+            book_id?: string | null;
+            /** Book Title */
+            book_title?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Message Count
+             * @default 0
+             */
+            message_count: number;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
         };
         /** CurrentBookResponse */
         CurrentBookResponse: {
@@ -251,12 +782,285 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HighlightCreateRequest */
+        HighlightCreateRequest: {
+            /** User Id */
+            user_id: string;
+            /** Book Id */
+            book_id: string;
+            /** Selected Text */
+            selected_text: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /**
+             * Color
+             * @default amber
+             */
+            color: string;
+            /**
+             * Page Index
+             * @default 0
+             */
+            page_index: number;
+            /**
+             * Start Offset
+             * @default 0
+             */
+            start_offset: number;
+            /**
+             * End Offset
+             * @default 0
+             */
+            end_offset: number;
+            /**
+             * Chapter Title
+             * @default
+             */
+            chapter_title: string;
+        };
+        /** HighlightListResponse */
+        HighlightListResponse: {
+            /** Highlights */
+            highlights: components["schemas"]["HighlightOut"][];
+        };
+        /** HighlightOut */
+        HighlightOut: {
+            /** Id */
+            id: string;
+            /** User Id */
+            user_id: string;
+            /** Book Id */
+            book_id: string;
+            /** Book Title */
+            book_title: string;
+            /** Book Author */
+            book_author: string;
+            /** Selected Text */
+            selected_text: string;
+            /** Note */
+            note: string;
+            /** Color */
+            color: string;
+            /** Page Index */
+            page_index: number;
+            /** Start Offset */
+            start_offset: number;
+            /** End Offset */
+            end_offset: number;
+            /** Chapter Title */
+            chapter_title: string;
+            /** Created At */
+            created_at: string;
+            /** Updated At */
+            updated_at: string;
+        };
+        /** HighlightUpdateRequest */
+        HighlightUpdateRequest: {
+            /** Note */
+            note?: string | null;
+            /** Color */
+            color?: string | null;
+        };
+        /** LLMConfigResponse */
+        LLMConfigResponse: {
+            /** Provider */
+            provider: string;
+            /** Base Url */
+            base_url: string;
+            /** Api Key Masked */
+            api_key_masked: string;
+            /** Has Api Key */
+            has_api_key: boolean;
+            /** Has Server Default Key */
+            has_server_default_key: boolean;
+            /** Model */
+            model: string;
+            /** Persona */
+            persona: string;
+            /** Custom System Prompt */
+            custom_system_prompt: string;
+            /** Providers */
+            providers?: components["schemas"]["ProviderPresetOut"][];
+            /** Personas */
+            personas?: components["schemas"]["PersonaPresetOut"][];
+        };
+        /** LLMConfigUpdateRequest */
+        LLMConfigUpdateRequest: {
+            /** User Id */
+            user_id: string;
+            /** Provider */
+            provider: string;
+            /**
+             * Base Url
+             * @default
+             */
+            base_url: string;
+            /** Api Key */
+            api_key?: string | null;
+            /**
+             * Model
+             * @default
+             */
+            model: string;
+            /**
+             * Persona
+             * @default warm_companion
+             */
+            persona: string;
+            /**
+             * Custom System Prompt
+             * @default
+             */
+            custom_system_prompt: string;
+        };
+        /** LLMTestRequest */
+        LLMTestRequest: {
+            /** User Id */
+            user_id: string;
+            /** Provider */
+            provider?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Api Key */
+            api_key?: string | null;
+            /** Model */
+            model?: string | null;
+        };
+        /** LLMTestResponse */
+        LLMTestResponse: {
+            /** Ok */
+            ok: boolean;
+            /** Message */
+            message: string;
+            /** Model */
+            model: string;
+            /** Latency Ms */
+            latency_ms: number;
+        };
         /** LoginRequest */
         LoginRequest: {
             /** Username */
             username: string;
             /** Password */
             password: string;
+        };
+        /** PersonaPresetOut */
+        PersonaPresetOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Description */
+            description: string;
+        };
+        /** ProfileItem */
+        ProfileItem: {
+            /** User Id */
+            user_id: string;
+            /** Username */
+            username: string;
+            /** Avatar */
+            avatar: string;
+            /** Signature */
+            signature: string;
+        };
+        /** ProfileListResponse */
+        ProfileListResponse: {
+            /** Profiles */
+            profiles: components["schemas"]["ProfileItem"][];
+        };
+        /** ProviderPresetOut */
+        ProviderPresetOut: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /** Base Url */
+            base_url: string;
+            /** Default Model */
+            default_model: string;
+            /** Requires Api Key */
+            requires_api_key: boolean;
+        };
+        /** PublicBookItem */
+        PublicBookItem: {
+            /** Slug */
+            slug: string;
+            /** Title */
+            title: string;
+            /** Author */
+            author: string;
+            /** Era */
+            era: string;
+            /** Category */
+            category: string;
+            /** Description */
+            description: string;
+            /** Word Count */
+            word_count: number;
+            /**
+             * Already In Shelf
+             * @default false
+             */
+            already_in_shelf: boolean;
+            /** Shelf Book Id */
+            shelf_book_id?: string | null;
+        };
+        /** PublicLibraryResponse */
+        PublicLibraryResponse: {
+            /** Books */
+            books: components["schemas"]["PublicBookItem"][];
+            /** Categories */
+            categories: string[];
+        };
+        /** ReadingActivityRequest */
+        ReadingActivityRequest: {
+            /** User Id */
+            user_id: string;
+            /** Book Id */
+            book_id: string;
+            /**
+             * Duration Seconds
+             * @default 0
+             */
+            duration_seconds: number;
+            /**
+             * Pages Read
+             * @default 0
+             */
+            pages_read: number;
+            /** Read Date */
+            read_date?: string | null;
+        };
+        /** ReadingActivityResponse */
+        ReadingActivityResponse: {
+            /**
+             * Success
+             * @default true
+             */
+            success: boolean;
+            /** Read Date */
+            read_date: string;
+            /** Duration Seconds */
+            duration_seconds: number;
+            /** Pages Read */
+            pages_read: number;
+        };
+        /** RecentBookRef */
+        RecentBookRef: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Author */
+            author: string;
+            /** Progress */
+            progress: number;
+            /** Last Read At */
+            last_read_at?: string | null;
         };
         /** RegisterRequest */
         RegisterRequest: {
@@ -275,6 +1079,49 @@ export interface components {
              */
             avatar: string;
         };
+        /** StatsResponse */
+        StatsResponse: {
+            /** Total Books */
+            total_books: number;
+            /** Finished Books */
+            finished_books: number;
+            /** Reading Books */
+            reading_books: number;
+            /** Unread Books */
+            unread_books: number;
+            /** Total Highlights */
+            total_highlights: number;
+            /** Total Chat Sessions */
+            total_chat_sessions: number;
+            /** Total Reading Seconds */
+            total_reading_seconds: number;
+            /** Total Reading Minutes */
+            total_reading_minutes: number;
+            /** Total Pages Read */
+            total_pages_read: number;
+            /** Current Streak Days */
+            current_streak_days: number;
+            /** Longest Streak Days */
+            longest_streak_days: number;
+            /** Active Days */
+            active_days: number;
+            /** Calendar */
+            calendar?: components["schemas"]["CalendarDay"][];
+            /** Recent Books */
+            recent_books?: components["schemas"]["RecentBookRef"][];
+        };
+        /** TocItem */
+        TocItem: {
+            /** Title */
+            title: string;
+            /** Char Offset */
+            char_offset: number;
+            /**
+             * Level
+             * @default 1
+             */
+            level: number;
+        };
         /** UpdateCurrentBookRequest */
         UpdateCurrentBookRequest: {
             /** User Id */
@@ -283,6 +1130,19 @@ export interface components {
             book_id: string;
             /** Progress */
             progress?: number | null;
+            /** Current Page */
+            current_page?: number | null;
+        };
+        /** UpdateUserProfileRequest */
+        UpdateUserProfileRequest: {
+            /** User Id */
+            user_id: string;
+            /** Avatar */
+            avatar?: string | null;
+            /** Signature */
+            signature?: string | null;
+            /** Username */
+            username?: string | null;
         };
         /** UploadRequest */
         UploadRequest: {
@@ -329,6 +1189,46 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    app_config_api_app_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AppConfigResponse"];
+                };
+            };
+        };
+    };
+    profiles_api_profiles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProfileListResponse"];
+                };
+            };
+        };
+    };
     register_api_register_post: {
         parameters: {
             query?: never;
@@ -457,6 +1357,37 @@ export interface operations {
             };
         };
     };
+    book_metadata_api_book_metadata__book_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookMetadataResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     upload_api_upload_post: {
         parameters: {
             query?: never;
@@ -492,6 +1423,107 @@ export interface operations {
             };
         };
     };
+    delete_book_api_book__book_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_book_api_book__book_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    download_book_api_book__book_id__download_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                book_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     user_profile_api_user_profile_get: {
         parameters: {
             query: {
@@ -502,6 +1534,39 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserProfileResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_user_profile_api_user_profile_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateUserProfileRequest"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -609,6 +1674,597 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChatResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_sessions_api_chat_sessions_get: {
+        parameters: {
+            query: {
+                user_id: string;
+                book_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatSessionListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_session_messages_api_chat_sessions__session_id__messages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatMessageListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_session_api_chat_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_llm_config_api_llm_config_get: {
+        parameters: {
+            query: {
+                user_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LLMConfigResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    save_llm_config_api_llm_config_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LLMConfigUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LLMConfigResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_llm_endpoint_api_llm_config_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LLMTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LLMTestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_library_api_public_library_get: {
+        parameters: {
+            query?: {
+                user_id?: string | null;
+                category?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicLibraryResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_public_book_to_shelf_api_public_library__slug__add_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                slug: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddPublicBookRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AddPublicBookResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_highlights_api_highlights_get: {
+        parameters: {
+            query: {
+                user_id: string;
+                book_id?: string | null;
+                color?: string | null;
+                q?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HighlightListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_highlight_api_highlights_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HighlightCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HighlightOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_highlights_api_highlights_export_get: {
+        parameters: {
+            query: {
+                user_id: string;
+                book_id?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": string;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_highlight_api_highlights__highlight_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                highlight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_highlight_api_highlights__highlight_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                highlight_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HighlightUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HighlightOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_bookmarks_api_bookmarks_get: {
+        parameters: {
+            query: {
+                user_id: string;
+                book_id: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_bookmark_api_bookmarks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BookmarkCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BookmarkOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_bookmark_api_bookmarks__bookmark_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                bookmark_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        [key: string]: string;
+                    };
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reading_activity_api_reading_activity_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReadingActivityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReadingActivityResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stats_api_stats_get: {
+        parameters: {
+            query: {
+                user_id: string;
+                year?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatsResponse"];
                 };
             };
             /** @description Validation Error */

@@ -18,3 +18,20 @@ class AuthResponse(BaseModel):
     user_id: str
     avatar: str
     signature: str
+
+
+class ProfileItem(BaseModel):
+    user_id: str
+    username: str
+    avatar: str
+    signature: str
+
+
+class AppConfigResponse(BaseModel):
+    single_user_mode: bool
+    has_default_ai_key: bool
+    default_user: ProfileItem | None = None
+
+
+class ProfileListResponse(BaseModel):
+    profiles: list[ProfileItem]

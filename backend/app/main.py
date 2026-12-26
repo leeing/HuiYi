@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from sqlmodel import Session
 
-from app.api.routes import auth, books, chat, users
+from app.api.routes import auth, books, chat, public_library, users
 from app.core.config import settings
 from app.core.logging import setup_logging
 from app.db.session import create_db_and_tables, get_engine
@@ -55,6 +55,7 @@ app.include_router(auth.router, prefix="/api")
 app.include_router(books.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
+app.include_router(public_library.router, prefix="/api")
 
 # Legacy static files (avatars, uploaded book txt files)
 if _STATIC_DIR.exists():

@@ -16,7 +16,8 @@ const CHARS_PER_PAGE = 800;
 const THEME_BG: Record<ReaderTheme, string> = {
   light: "bg-white",
   sepia: "bg-amber-50",
-  dark: "bg-zinc-800",
+  eyecare: "bg-[#E8F3E8]",
+  dark: "bg-[#1C1C1E]",
 };
 
 interface SelectionState {

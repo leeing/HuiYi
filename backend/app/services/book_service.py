@@ -17,6 +17,7 @@ from app.schemas.books import (
     BookMetadataResponse,
     BookOut,
     BookUpdateRequest,
+    TocItem,
     UploadRequest,
 )
 from app.services.document_parser import DocumentParser
@@ -34,10 +35,52 @@ def _get_file_type(filename: str) -> str:
     return "txt"
 
 
-def get_books(user_id: str, session: Session) -> BookListResponse:
+def _resolve_book_path(filepath: str, books_dir: Path | None = None) -> Path:
+    """Resolve a book file path, mapping 'public/' entries to PUBLIC_BOOKS_DIR."""
+    bdir = books_dir if books_dir is not None else settings.BOOKS_DIR
+    if filepath.startswith("public/"):
+        public_path = settings.PUBLIC_BOOKS_DIR / filepath.removeprefix("public/")
+        if public_path.exists():
+            return public_path
+        fallback = bdir / filepath
+        if fallback.exists():
+            return fallback
+        return public_path
+    return bdir / filepath
+
+
+def _parse_toc_json(toc_json: str | None) -> list[TocItem]:
+    if not toc_json:
+        return []
+    try:
+        raw = json.loads(toc_json)
+        if not isinstance(raw, list):
+            return []
+        return [TocItem.model_validate(item) for item in raw]
+    except (json.JSONDecodeError, ValueError, TypeError):
+        return []
+
+
+def get_books(
+    user_id: str,
+    session: Session,
+    books_dir: Path | None = None,
+) -> BookListResponse:
     books = session.exec(
         select(Book).where(Book.user_id == user_id).order_by(col(Book.added_at).desc())
     ).all()
+
+    dirty = False
+    for b in books:
+        if b.file_size == 0:
+            full_path = _resolve_book_path(b.filepath, books_dir)
+            if full_path.exists():
+                b.file_size = full_path.stat().st_size
+                session.add(b)
+                dirty = True
+    if dirty:
+        session.commit()
+
     return BookListResponse(
         books=[
             BookOut(
@@ -47,6 +90,9 @@ def get_books(user_id: str, session: Session) -> BookListResponse:
                 progress=b.progress,
                 file_type=b.file_type,
                 file_size=b.file_size,
+                current_page=b.current_page,
+                last_read_at=b.last_read_at.isoformat() if b.last_read_at else None,
+                source_slug=b.source_slug,
             )
             for b in books
         ]
@@ -62,22 +108,43 @@ def get_book_content(
     if not book:
         raise LookupError(f"Book not found: {book_id}")
 
+    full_path = _resolve_book_path(book.filepath, books_dir)
+
     # Return cached content if available
     if book.content_cached:
+        dirty = False
+        if not book.toc_json:
+            toc_raw = DocumentParser.extract_toc(book.content_cached)
+            book.toc_json = json.dumps(toc_raw, ensure_ascii=False)
+            dirty = True
+        if book.file_size == 0 and full_path.exists():
+            book.file_size = full_path.stat().st_size
+            dirty = True
+        if dirty:
+            session.add(book)
+            session.commit()
         return BookContentResponse(
             title=book.title,
             author=book.author,
             content=book.content_cached,
             file_type=book.file_type,
+            toc=_parse_toc_json(book.toc_json),
+            current_page=book.current_page,
+            progress=book.progress,
         )
 
-    bdir = books_dir if books_dir is not None else settings.BOOKS_DIR
-    full_path = bdir / book.filepath
+    if not full_path.exists():
+        raise OSError(f"Cannot read book file: {full_path}")
 
     try:
-        content = DocumentParser.extract_text(full_path, book.file_type)
-        # Cache the extracted content
+        content, toc_raw = DocumentParser.extract_text_and_toc(
+            full_path, book.file_type
+        )
+        # Cache extracted content and TOC
         book.content_cached = content
+        book.toc_json = json.dumps(toc_raw, ensure_ascii=False)
+        if book.file_size == 0:
+            book.file_size = full_path.stat().st_size
         session.add(book)
         session.commit()
     except OSError as exc:
@@ -88,6 +155,9 @@ def get_book_content(
         author=book.author,
         content=content,
         file_type=book.file_type,
+        toc=[TocItem.model_validate(item) for item in toc_raw],
+        current_page=book.current_page,
+        progress=book.progress,
     )
 
 
@@ -156,7 +226,7 @@ def upload_book(
         filepath=safe_filename,
         file_type=file_type,
         file_size=file_size,
-        metadata_json=json.dumps(metadata) if metadata else None,
+        metadata_json=json.dumps(metadata, ensure_ascii=False) if metadata else None,
     )
     session.add(book)
     session.commit()
@@ -198,12 +268,15 @@ def remove_book(
     if not book:
         raise LookupError(f"Book not found: {book_id}")
 
-    bdir = books_dir if books_dir is not None else settings.BOOKS_DIR
-    file_path = bdir / book.filepath
-
-    # Delete file if exists
-    if file_path.exists():
-        file_path.unlink()
+    filepath = book.filepath
+    if not filepath.startswith("public/"):
+        shared = session.exec(
+            select(Book).where(Book.filepath == filepath, Book.id != book_id)
+        ).first()
+        if shared is None:
+            file_path = _resolve_book_path(filepath, books_dir)
+            if file_path.exists():
+                file_path.unlink()
 
     # Delete database record
     session.delete(book)
@@ -223,8 +296,7 @@ def get_download_info(
     if not book:
         raise LookupError(f"Book not found: {book_id}")
 
-    bdir = books_dir if books_dir is not None else settings.BOOKS_DIR
-    file_path = bdir / book.filepath
+    file_path = _resolve_book_path(book.filepath, books_dir)
 
     if not file_path.exists():
         raise LookupError(f"File not found: {file_path}")

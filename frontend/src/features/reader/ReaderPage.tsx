@@ -537,7 +537,11 @@ export default function ReaderPage() {
     <div
       data-theme={prefs.theme}
       className="flex h-screen flex-col transition-colors"
-      style={{ backgroundColor: palette.pageBg, color: palette.text }}
+      style={{
+        backgroundColor: palette.pageBg,
+        color: palette.text,
+        colorScheme: prefs.theme === "dark" ? "dark" : "light",
+      }}
     >
       <header
         className="flex flex-wrap items-center justify-between gap-2 border-b px-3 py-2.5 transition-colors sm:px-6"

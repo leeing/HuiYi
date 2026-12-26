@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "会意 (HuiYi)",
+    "slug": "huiyi-mobile",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F9F5F0",
+    "splash": {
+      "backgroundColor": "#F9F5F0",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.huiyi.mobile"
+    },
+    "android": {
+      "package": "com.huiyi.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#F9F5F0"
+      }
+    },
+    "plugins": ["expo-document-picker"]
+  }
+}

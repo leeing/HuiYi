@@ -394,10 +394,17 @@ export default function ReadingCalendar({
         <div className="overflow-x-auto pb-1">
           <div className="inline-flex flex-col gap-1">
             {/* Month labels row */}
-            <div className="flex gap-1 pl-6 text-[10px] text-ink-dark/45">
+            <div className="flex gap-1 pl-6 text-[10px] text-ink-dark/55">
               {heatmapWeeks.map((week) => (
-                <div key={`lbl-${week.key}`} className="w-3 shrink-0 truncate">
-                  {week.label}
+                <div
+                  key={`lbl-${week.key}`}
+                  className="relative h-4 w-3 shrink-0 overflow-visible"
+                >
+                  {week.label && (
+                    <span className="absolute left-0 top-0 whitespace-nowrap leading-4">
+                      {week.label}
+                    </span>
+                  )}
                 </div>
               ))}
             </div>

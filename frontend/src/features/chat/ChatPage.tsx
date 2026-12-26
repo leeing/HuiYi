@@ -180,7 +180,12 @@ export default function ChatPage() {
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll whenever messages or pending state changes
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView?.({ behavior: "smooth" });
+    if (messages.length > 0 || sendMutation.isPending) {
+      messagesEndRef.current?.scrollIntoView?.({
+        behavior: "smooth",
+        block: "end",
+      });
+    }
   }, [messages.length, sendMutation.isPending]);
 
   function handleNewConversation() {
@@ -264,7 +269,7 @@ export default function ChatPage() {
       : "全部书架";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-xuan-paper text-ink-dark">
+    <div className="flex h-[calc(100dvh-13rem)] min-h-[420px] overflow-hidden rounded-2xl border border-ink-dark/10 bg-xuan-paper text-ink-dark shadow-sm md:h-[calc(100dvh-8.75rem)]">
       {/* Mobile backdrop */}
       {sidebarOpen && (
         <button
@@ -486,7 +491,7 @@ export default function ChatPage() {
           </div>
 
           <Link
-            to="/profile"
+            to="/profile?tab=ai"
             title="前往个人中心配置 AI 模型与人设"
             className="shrink-0 rounded-full border border-ink-dark/15 bg-white px-3 py-1.5 text-xs text-ink-dark/65 transition hover:border-warm-red/40 hover:text-warm-red"
           >

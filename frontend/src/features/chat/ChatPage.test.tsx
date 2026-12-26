@@ -162,7 +162,7 @@ describe("ChatPage", () => {
     expect(screen.getByText("深度解读模式")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "AI 设置" })).toHaveAttribute(
       "href",
-      "/profile",
+      "/profile?tab=ai",
     );
     expect(
       screen.getByRole("button", { name: "总结我最近在读的书" }),

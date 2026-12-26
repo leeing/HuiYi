@@ -69,6 +69,15 @@ if _assets_dir.exists():
     app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="assets")
 
 
+@app.get("/manifest.json")
+def pwa_manifest() -> FileResponse:
+    """Serve the built PWA manifest if available."""
+    manifest = FRONTEND_DIST / "manifest.json"
+    if manifest.exists():
+        return FileResponse(str(manifest), media_type="application/manifest+json")
+    raise HTTPException(status_code=404, detail="manifest.json not found")
+
+
 # SPA fallback — must be LAST
 @app.get("/{full_path:path}", response_class=HTMLResponse)
 def spa_fallback(full_path: str) -> FileResponse:

@@ -9,8 +9,10 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/app/AuthContext", () => ({
   useAuth: () => ({
     status: "anonymous",
+    isSingleUserMode: false,
     login: vi.fn(),
     logout: vi.fn(),
+    updateProfile: vi.fn(),
   }),
 }));
 
@@ -34,6 +36,7 @@ describe("LoginPage", () => {
     renderLogin();
     expect(screen.getByLabelText(/用户名/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/密码/i)).toBeInTheDocument();
+    expect(screen.getByText("懂书也懂你")).toBeInTheDocument();
   });
 
   it("shows validation error when submitted empty", async () => {
@@ -67,5 +70,28 @@ describe("LoginPage", () => {
     await user.type(screen.getByLabelText(/密码/i), "wrong");
     await user.click(screen.getByRole("button", { name: /登录/i }));
     expect(await screen.findByText(/密码错误/i)).toBeInTheDocument();
+  });
+
+  it("renders quick-select member chips and fills username on click", async () => {
+    const user = userEvent.setup();
+    renderLogin();
+    const chip = await screen.findByRole("button", { name: /test_user_1/i });
+    expect(screen.getByText("快速选择成员")).toBeInTheDocument();
+    await user.click(chip);
+    expect(screen.getByLabelText(/用户名/i)).toHaveValue("test_user_1");
+    expect(chip).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("gracefully hides quick-select chips when profiles request fails", async () => {
+    server.use(
+      http.get("/api/profiles", () =>
+        Response.json({ detail: "error" }, { status: 500 }),
+      ),
+    );
+    renderLogin();
+    await waitFor(() => {
+      expect(screen.queryByText("快速选择成员")).not.toBeInTheDocument();
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });

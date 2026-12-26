@@ -22,8 +22,10 @@ describe("ProtectedRoute", () => {
       username: "test",
       avatar: "",
       signature: "",
+      isSingleUserMode: false,
       login: vi.fn(),
       logout: vi.fn(),
+      updateProfile: vi.fn(),
     });
 
     render(
@@ -42,8 +44,10 @@ describe("ProtectedRoute", () => {
   it("redirects to /login when anonymous", () => {
     vi.mocked(useAuth).mockReturnValue({
       status: "anonymous",
+      isSingleUserMode: false,
       login: vi.fn(),
       logout: vi.fn(),
+      updateProfile: vi.fn(),
     });
 
     render(
@@ -64,8 +68,10 @@ describe("ProtectedRoute", () => {
   it("shows loading spinner when status is loading", () => {
     vi.mocked(useAuth).mockReturnValue({
       status: "loading",
+      isSingleUserMode: false,
       login: vi.fn(),
       logout: vi.fn(),
+      updateProfile: vi.fn(),
     });
 
     render(

@@ -1,10 +1,19 @@
 import logging
+import secrets
 
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
 
+from app.core.config import settings
 from app.core.security import hash_password, verify_password
 from app.models.models import Book, User
-from app.schemas.auth import AuthResponse, LoginRequest, RegisterRequest
+from app.schemas.auth import (
+    AppConfigResponse,
+    AuthResponse,
+    LoginRequest,
+    ProfileItem,
+    ProfileListResponse,
+    RegisterRequest,
+)
 
 logger = logging.getLogger("huiyi.auth")
 
@@ -91,3 +100,65 @@ def seed_default_data(session: Session) -> None:
 
     session.commit()
     logger.info("Seeded default test users and books")
+
+
+def ensure_default_single_user(session: Session) -> User:
+    """Ensure the passwordless single-user owner exists and has default books."""
+    user = session.exec(
+        select(User).where(User.username == settings.SINGLE_USER_NAME)
+    ).first()
+    if user is not None:
+        return user
+
+    user = User(
+        username=settings.SINGLE_USER_NAME,
+        password_hash=hash_password(secrets.token_urlsafe(32)),
+        avatar="default_avatar_1.svg",
+        signature="懂书也懂你",
+    )
+    session.add(user)
+    session.flush()
+    _add_default_books(user.id, session)
+    session.commit()
+    session.refresh(user)
+    logger.info("Created default single-user owner username=%s", user.username)
+    return user
+
+
+def get_app_config(session: Session) -> AppConfigResponse:
+    has_default_ai_key = bool(settings.DASHSCOPE_API_KEY)
+    if not settings.SINGLE_USER_MODE:
+        return AppConfigResponse(
+            single_user_mode=False,
+            has_default_ai_key=has_default_ai_key,
+            default_user=None,
+        )
+
+    user = ensure_default_single_user(session)
+    return AppConfigResponse(
+        single_user_mode=True,
+        has_default_ai_key=has_default_ai_key,
+        default_user=ProfileItem(
+            user_id=user.id,
+            username=user.username,
+            avatar=user.avatar,
+            signature=user.signature,
+        ),
+    )
+
+
+def list_profiles(session: Session) -> ProfileListResponse:
+    users = session.exec(
+        select(User).order_by(col(User.created_at).asc(), col(User.id).asc())
+    ).all()
+    return ProfileListResponse(
+        profiles=[
+            ProfileItem(
+                user_id=u.id,
+                username=u.username,
+                avatar=u.avatar,
+                signature=u.signature,
+            )
+            for u in users
+        ]
+    )

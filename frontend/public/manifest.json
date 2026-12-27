@@ -1,0 +1,17 @@
+{
+  "name": "会意 · 懂书也懂你",
+  "short_name": "会意",
+  "description": "懂你也懂书的私人 AI 阅读伴侣",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F9F5F0",
+  "theme_color": "#A64D4D",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "/static/avatars/default_avatar_1.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

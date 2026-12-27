@@ -29,6 +29,10 @@ describe("SelectionMenu", () => {
     expect(
       screen.getByRole("menuitem", { name: /AI 解读/ }),
     ).toBeInTheDocument();
+    expect(screen.getByRole("menuitem", { name: "复制" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "写笔记" }),
+    ).toBeInTheDocument();
   });
 
   it("calls onClose when close button is clicked", async () => {
@@ -57,5 +61,40 @@ describe("SelectionMenu", () => {
     );
     await userEvent.click(screen.getByRole("menuitem", { name: /AI 解读/ }));
     expect(onAiAssist).toHaveBeenCalledWith("选中的内容");
+  });
+
+  it("calls onHighlight, onAddNote, and onCopy callbacks", async () => {
+    const onHighlight = vi.fn();
+    const onAddNote = vi.fn();
+    const onCopy = vi.fn();
+    render(
+      <SelectionMenu
+        selectedText="经典名句"
+        position={{ x: 50, y: 100 }}
+        onAiAssist={vi.fn()}
+        onHighlight={onHighlight}
+        onAddNote={onAddNote}
+        onCopy={onCopy}
+        onClose={vi.fn()}
+      />,
+    );
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "琥珀高亮" }));
+    expect(onHighlight).toHaveBeenCalledWith("经典名句", "amber");
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "青黛高亮" }));
+    expect(onHighlight).toHaveBeenCalledWith("经典名句", "sage");
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "朱砂高亮" }));
+    expect(onHighlight).toHaveBeenCalledWith("经典名句", "rose");
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "靛蓝高亮" }));
+    expect(onHighlight).toHaveBeenCalledWith("经典名句", "indigo");
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "写笔记" }));
+    expect(onAddNote).toHaveBeenCalledWith("经典名句");
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "复制" }));
+    expect(onCopy).toHaveBeenCalledWith("经典名句");
   });
 });

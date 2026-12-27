@@ -2,7 +2,13 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
+
+
+class TocItem(BaseModel):
+    title: str
+    char_offset: int
+    level: int = 1
 
 
 class BookOut(BaseModel):
@@ -12,6 +18,9 @@ class BookOut(BaseModel):
     progress: int
     file_type: str = "txt"
     file_size: int = 0
+    current_page: int = 0
+    last_read_at: str | None = None
+    source_slug: str | None = None
 
 
 class BookListResponse(BaseModel):
@@ -30,6 +39,9 @@ class BookContentResponse(BaseModel):
     author: str
     content: str
     file_type: str = "txt"
+    toc: list[TocItem] = Field(default_factory=list)
+    current_page: int = 0
+    progress: int = 0
 
 
 class BookMetadataResponse(BaseModel):

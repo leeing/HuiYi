@@ -37,3 +37,10 @@ static/books/
 
 # Local Claude Code config (symlinks, personal settings)
 frontend/.claude/
+
+# Mobile (React Native / Expo)
+mobile/node_modules/
+mobile/.expo/
+mobile/dist/
+mobile/*.tsbuildinfo
+

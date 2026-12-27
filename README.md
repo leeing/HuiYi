@@ -104,7 +104,7 @@ Mobile App (React Native + Expo SDK 52)              ← 移动端
 FastAPI (Python 3.12)
   ├── SQLModel / SQLAlchemy（ORM，启动自动建表与轻量列迁移）
   ├── SQLite（本地快速启动）/ PostgreSQL + psycopg2-binary（生产数据库）
-  ├── 文档解析（pypdf / ebooklib / mobi）
+  ├── 文档解析（pypdf / ebooklib / mobi；可选 OCR：rapidocr-onnxruntime + pypdfium2）
   └── LLM 网关（DashScope / DeepSeek / OpenAI / Moonshot / Ollama / 自定义兼容接口）
 ```
 
@@ -112,13 +112,13 @@ FastAPI (Python 3.12)
 |------|---------|
 | 后端框架 | FastAPI + Pydantic v2 + SQLModel |
 | 数据库 | SQLite（本地开发与测试）/ PostgreSQL + `psycopg2-binary`（生产） |
-| 文档解析 | `pypdf`（PDF）/ `ebooklib`（EPUB）/ `mobi`（MOBI）+ 内置 TXT/目录规则引擎 |
+| 文档解析 | `pypdf`（PDF）/ `ebooklib`（EPUB）/ `mobi`（MOBI）+ 可选离线 OCR（`rapidocr-onnxruntime` + `pypdfium2` + `pillow`） |
 | Web 前端 | React 18 + TypeScript strict + Vite + React Router v6 + PWA manifest |
 | 样式与表单 | Tailwind CSS + React Hook Form + Zod |
 | 数据获取 | TanStack Query + `openapi-typescript` 生成类型契约 |
-| 移动端 | React Native 0.76 + Expo SDK 52 + React Navigation + TypeScript |
+| 移动端 | React Native 0.76 + Expo SDK 52 + React Navigation + EAS Build + TypeScript |
 | 代码规范 | Ruff + Mypy（后端）/ Biome（前端） |
-| 测试 | Pytest（后端 106 tests）/ Vitest（前端 193 tests / 移动端 17 tests） |
+| 测试 | Pytest（后端 112 tests）/ Vitest（前端 199 tests / 移动端 22 tests，含实机联调集成测试） |
 | 部署 | Render.com（FastAPI 直接托管 `frontend/dist/` 构建产物） |
 | AI | 阿里云 DashScope `qwen-flash-character`（默认）/ 支持自定义 OpenAI 兼容模型与本地 Ollama |
 
@@ -208,13 +208,14 @@ pnpm install
 pnpm start
 ```
 
-启动后在应用首次打开的「服务器配置」页填入后端地址即可联调（iOS 模拟器用 `http://127.0.0.1:8000`，Android 模拟器用 `http://10.0.2.2:8000`，真机 Expo Go 用 `http://<电脑局域网IP>:8000`）。详见 [`mobile/README.md`](./mobile/README.md)。
+启动后在应用首次打开的「服务器配置」页填入后端地址即可联调（iOS 模拟器用 `http://127.0.0.1:8000`，Android 模拟器用 `http://10.0.2.2:8000`，真机 Expo Go 用 `http://<电脑局域网IP>:8000`）。已内置东方美学应用图标/启动图资源与 `eas.json`（支持 `eas build --profile preview` 产出 Android APK），详见 [`mobile/README.md`](./mobile/README.md)。
 
 ### 常用检查与测试命令
 
 ```bash
-# 后端
+# 后端（如需本地启用扫描版 PDF 离线 OCR，安装时加上 --extra ocr）
 cd backend
+uv sync --extra dev --extra ocr
 uv run pytest
 uv run ruff check .
 uv run mypy app
@@ -225,10 +226,13 @@ pnpm test
 pnpm check
 pnpm typecheck
 
-# 移动端
+# 移动端（含 Metro Android 打包校验与双端联调集成测试）
 cd mobile
 pnpm typecheck
 pnpm test
+pnpm bundle:check
+# 连接真实运行中的后端执行端到端集成测试：
+# HUIYI_LIVE_API_URL=http://127.0.0.1:8000 pnpm test
 ```
 
 ---
@@ -239,7 +243,7 @@ pnpm test
 
 ### 第一阶段：可读
 - ✅ **EPUB 格式支持**：提取正文、元数据与原生目录
-- ✅ **PDF 格式支持**：支持文本层 PDF 提取与书签大纲解析
+- ✅ **PDF 格式支持**：支持文本层 PDF 提取、书签大纲解析，以及基于 RapidOCR + `pypdfium2` 的可选扫描版离线 OCR（按页懒加载、结果缓存）
 - ✅ **MOBI 格式支持**：支持 MOBI/KF8 电子书解析
 - ✅ 网页端 + 一套 API，在电脑上获得完整的阅读体验
 
@@ -248,7 +252,7 @@ pnpm test
 - ✅ **AI 伴读与自定义模型**：划词即问、独立对话页，支持自定义 OpenAI 兼容模型与 5 种 AI 人设
 
 ### 第三阶段：进阶体验
-- ✅ **移动端 APP**：React Native + Expo SDK 52 客户端（共享同一套 API）
+- ✅ **移动端 APP**：React Native + Expo SDK 52 客户端（含图标/启动图资源、`eas.json` 打包配置、Metro 打包验证）
 - ✅ **AI 对话记忆**：多会话持久化，自动关联书架与划线批注
 - ✅ **读书日历与阅读统计**：阅读时长心跳、连续阅读天数、月历与 53 周年度热力图
 - ✅ **公共书库**：内置 10 部公版古籍与域外经典，一键零拷贝加入书架
@@ -258,10 +262,10 @@ pnpm test
 
 ## ⚠️ 已知限制
 
-- 扫描版（纯图片）PDF 暂未集成 OCR，仅支持包含文本层的 PDF 正常提取正文
+- 扫描版（纯图片）PDF OCR 为可选依赖（`uv sync --extra ocr`）；未安装时会自动降级为仅提取文本层，默认单书最多 OCR 前 `50` 页（可通过 `OCR_MAX_PAGES`、`OCR_RENDER_SCALE`、`OCR_ENABLED` 调节）
 - MOBI / KF8 解析效果依赖源文件完整性与内部结构，部分损坏或带 DRM 的文件可能无法提取
 - 阅读进度、笔记与对话均持久化于服务端数据库，但客户端会话仍基于本地存储的 `user_id`（无 JWT 或复杂权限控制，符合个人/家庭自部署定位）
-- 移动端当前面向 Expo Go 与自托管后端联调，尚未上架应用商店
+- 移动端已完成 Expo Android Metro 打包校验与 `eas.json` 商店构建配置，正式上架仍需开发者自备 Expo/Apple/Google 签名凭证
 - 自动化测试默认使用 SQLite in-memory，多并发或正式部署建议配置 PostgreSQL
 
 ---
@@ -272,8 +276,8 @@ pnpm test
 
 1. Fork 本仓库
 2. 在 Render 新建 Web Service，连接仓库
-3. 配置环境变量：`DATABASE_URL`（PostgreSQL）、可选 `DASHSCOPE_API_KEY`、`SINGLE_USER_MODE=true`、`CORS_ORIGINS`（按需）
-4. 点击部署，`render.yaml` 已预配置构建与启动命令
+3. 配置环境变量：`DATABASE_URL`（PostgreSQL）、可选 `DASHSCOPE_API_KEY`、`SINGLE_USER_MODE`（默认为 `false`）、`OCR_ENABLED`（若启用扫描 PDF OCR，可将 `render.yaml` 构建命令改为 `uv sync --project backend --extra ocr`）、`CORS_ORIGINS`（按需）
+4. 点击部署，`render.yaml` 已预配置构建与启动命令（已固定 pnpm 10 与 Node 22）
 
 构建命令会自动完成：安装 Python 依赖 → 安装 pnpm → 前端构建 → FastAPI 托管产物。
 
@@ -305,9 +309,13 @@ HuiYi/
 │   └── dist/                    # Vite 构建产物（由 FastAPI 托管）
 ├── mobile/                      # React Native + Expo 移动端（Expo SDK 52）
 │   ├── App.tsx                  # 应用入口
+│   ├── index.js                 # Metro 入口
+│   ├── metro.config.js          # Metro pnpm 模块解析配置
 │   ├── app.json                 # Expo 配置
+│   ├── eas.json                 # EAS Build / Submit 构建配置
+│   ├── assets/                  # 东方美学图标、自适应图标与启动图
 │   ├── package.json             # 依赖与脚本
-│   └── src/                     # api / context / lib / navigation / screens / theme
+│   └── src/                     # api / context / lib / navigation / screens / theme / __tests__
 ├── docs/
 │   ├── openapi.json             # FastAPI 自动导出的 OpenAPI 契约
 │   ├── API.md                   # 完整 API 速查文档

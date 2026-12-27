@@ -1,18 +1,24 @@
 from __future__ import annotations
 
+import io
+import sys
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
 from ebooklib import epub
-from pypdf import PdfWriter
+from PIL import Image, ImageDraw, ImageFont
+from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (
     DecodedStreamObject,
     DictionaryObject,
     NameObject,
 )
 
-from app.services.document_parser import DocumentParser
+from app.core.config import settings
+from app.services import document_parser
+from app.services.document_parser import DocumentParser, is_ocr_available
 
 
 def _create_synthetic_pdf(
@@ -294,3 +300,167 @@ def test_extract_toc_merges_and_dedupes_native_titles() -> None:
     )
     titles = [item["title"] for item in toc]
     assert titles == ["楔子", "第一回 甄士隐梦幻识通灵", "特别附录"]
+
+
+def _render_text_page_image(lines: list[str]) -> Image.Image:
+    img = Image.new("RGB", (1200, 400), "white")
+    draw = ImageDraw.Draw(img)
+    font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 48)
+    for idx, line in enumerate(lines):
+        draw.text((60, 80 + idx * 100), line, fill="black", font=font)
+    return img
+
+
+def _create_scanned_pdf(path: Path, pages_lines: list[list[str]]) -> None:
+    images = [_render_text_page_image(lines) for lines in pages_lines]
+    images[0].save(
+        path,
+        "PDF",
+        resolution=150.0,
+        save_all=len(images) > 1,
+        append_images=images[1:],
+    )
+
+
+def test_extract_scanned_pdf_with_real_ocr(tmp_path: Path) -> None:
+    pdf_path = tmp_path / "scanned.pdf"
+    _create_scanned_pdf(
+        pdf_path,
+        [["Chapter 1 Scanned Reading Test", "Hello HuiYi OCR 2026"]],
+    )
+    assert (PdfReader(pdf_path).pages[0].extract_text() or "") == ""
+
+    meta = DocumentParser.extract_metadata(pdf_path, "pdf")
+    assert meta["ocr_available"] is True
+
+    text = DocumentParser.extract_text(pdf_path, "pdf")
+    assert "Scanned" in text
+    assert "HuiYi" in text
+    assert "OCR" in text
+
+    full_text, toc = DocumentParser.extract_text_and_toc(pdf_path, "pdf")
+    assert "HuiYi" in full_text
+    assert any("Chapter 1" in entry["title"] for entry in toc)
+
+
+def test_extract_mixed_text_and_scanned_pdf_skips_text_page(tmp_path: Path) -> None:
+    embedded_path = tmp_path / "embedded.pdf"
+    embedded_text = (
+        "Chapter 1 Embedded Digital Text Layer With Plenty Of Characters For Skipping"
+    )
+    _create_synthetic_pdf(embedded_path, [embedded_text])
+
+    scanned_page_buf = io.BytesIO()
+    _render_text_page_image(
+        ["Chapter 2 Scanned Image Page", "SecondPage HuiYi OCR"]
+    ).save(scanned_page_buf, "PDF", resolution=150.0)
+    scanned_page_buf.seek(0)
+
+    mixed_path = tmp_path / "mixed.pdf"
+    writer = PdfWriter()
+    writer.append(PdfReader(embedded_path))
+    writer.append(PdfReader(scanned_page_buf))
+    with mixed_path.open("wb") as fh:
+        writer.write(fh)
+
+    assert len(
+        "".join((PdfReader(mixed_path).pages[0].extract_text() or "").split())
+    ) >= (settings.OCR_MIN_PAGE_TEXT_CHARS)
+    assert (PdfReader(mixed_path).pages[1].extract_text() or "") == ""
+
+    ocr_pages_called: list[int] = []
+    orig_ocr_page = document_parser._ocr_pdf_page
+
+    def _spy_ocr_page(
+        pdf_doc: object,
+        page_idx: int,
+        ocr_engine: object,
+        render_scale: float,
+    ) -> str:
+        ocr_pages_called.append(page_idx)
+        return orig_ocr_page(pdf_doc, page_idx, ocr_engine, render_scale)
+
+    with patch.object(document_parser, "_ocr_pdf_page", side_effect=_spy_ocr_page):
+        text = DocumentParser.extract_text(mixed_path, "pdf")
+
+    assert ocr_pages_called == [1]
+    assert "Embedded Digital Text Layer" in text
+    assert "Scanned" in text
+    assert "OCR" in text
+
+
+def test_extract_scanned_pdf_skipped_when_ocr_disabled(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pdf_path = tmp_path / "disabled.pdf"
+    _create_scanned_pdf(pdf_path, [["Chapter 1 Disabled OCR Test"]])
+    monkeypatch.setattr(settings, "OCR_ENABLED", False)
+
+    with patch.object(document_parser, "_get_ocr_engine") as mock_get_engine:
+        text, toc = DocumentParser.extract_text_and_toc(pdf_path, "pdf")
+
+    mock_get_engine.assert_not_called()
+    assert text == ""
+    assert toc == []
+
+
+def test_extract_scanned_pdf_respects_ocr_max_pages(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pdf_path = tmp_path / "multipage_scan.pdf"
+    _create_scanned_pdf(
+        pdf_path,
+        [
+            ["PageOne Marker Alpha"],
+            ["PageTwo Marker Beta"],
+            ["PageThree Marker Gamma"],
+        ],
+    )
+    monkeypatch.setattr(settings, "OCR_MAX_PAGES", 1)
+
+    ocr_pages_called: list[int] = []
+    orig_ocr_page = document_parser._ocr_pdf_page
+
+    def _spy_ocr_page(
+        pdf_doc: object,
+        page_idx: int,
+        ocr_engine: object,
+        render_scale: float,
+    ) -> str:
+        ocr_pages_called.append(page_idx)
+        return orig_ocr_page(pdf_doc, page_idx, ocr_engine, render_scale)
+
+    with patch.object(document_parser, "_ocr_pdf_page", side_effect=_spy_ocr_page):
+        text = DocumentParser.extract_text(pdf_path, "pdf")
+
+    assert ocr_pages_called == [0]
+    assert "Alpha" in text
+    assert "Beta" not in text
+    assert "Gamma" not in text
+
+
+def test_extract_scanned_pdf_graceful_when_ocr_unavailable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pdf_path = tmp_path / "unavailable.pdf"
+    _create_scanned_pdf(pdf_path, [["Chapter 1 Fallback Test"]])
+
+    # Case 1: _get_ocr_engine returns None
+    with patch.object(document_parser, "_get_ocr_engine", return_value=None):
+        text, toc = DocumentParser.extract_text_and_toc(pdf_path, "pdf")
+    assert text == ""
+    assert toc == []
+
+    # Case 2: optional dependency import raises ImportError
+    document_parser.reset_ocr_engine()
+    try:
+        monkeypatch.setitem(sys.modules, "rapidocr_onnxruntime", None)
+        assert is_ocr_available() is False
+        assert (
+            DocumentParser.extract_metadata(pdf_path, "pdf")["ocr_available"] is False
+        )
+        assert DocumentParser.extract_text(pdf_path, "pdf") == ""
+        assert document_parser._get_ocr_engine() is None
+    finally:
+        monkeypatch.undo()
+        document_parser.reset_ocr_engine()

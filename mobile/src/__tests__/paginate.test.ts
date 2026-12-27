@@ -49,6 +49,75 @@ describe("paginateWithOffsets & paginate", () => {
     expect(targetPage).toBeGreaterThan(0);
     expect(findChapterForOffset(toc, chapter2!.char_offset + 2)).toBe("第二章 归途");
   });
+
+  it("pulls trailing orphaned Chinese chapter headings onto the next page", () => {
+    const text = "这是一段正文内容用于填充页面。\n第二章 归途\n山高月小，水落石出。";
+    // Slice of 22 chars lands right after "第二章 归途" with preceding body text.
+    const pages = paginateWithOffsets(text, 22);
+    expect(pages[0]?.text).toBe("这是一段正文内容用于填充页面。");
+    expect(pages[1]?.text.startsWith("第二章 归途")).toBe(true);
+    for (const slice of pages) {
+      expect(text.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+
+    const standalone = "甲乙丙丁戊己庚辛壬癸甲乙丙。\n后记\n感谢每一位读者陪伴。";
+    const standalonePages = paginateWithOffsets(standalone, 17);
+    expect(standalonePages[0]?.text).toBe("甲乙丙丁戊己庚辛壬癸甲乙丙。");
+    expect(standalonePages[1]?.text.startsWith("后记")).toBe(true);
+    for (const slice of standalonePages) {
+      expect(standalone.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+  });
+
+  it("pulls consecutive volume and chapter headings together", () => {
+    const text = "前文收束于黄昏。\n第一卷 山川\n第一章 启程\n清晨出发。";
+    const pages = paginateWithOffsets(text, 24);
+    expect(pages[0]?.text).toBe("前文收束于黄昏。");
+    expect(pages[1]?.text.startsWith("第一卷 山川\n第一章 启程")).toBe(true);
+    for (const slice of pages) {
+      expect(text.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+  });
+
+  it("pulls trailing orphaned English chapter headings onto the next page", () => {
+    const text = "Evening fell softly.\nChapter 2 The Return\nThe harbor lamps flickered on.";
+    const pages = paginateWithOffsets(text, 41);
+    expect(pages[0]?.text).toBe("Evening fell softly.");
+    expect(pages[1]?.text.startsWith("Chapter 2 The Return")).toBe(true);
+    for (const slice of pages) {
+      expect(text.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+
+    const prologueText = "这是序言之前的正文收尾处。\nPrologue\nLong before the storm arrived.";
+    const prologuePages = paginateWithOffsets(prologueText, 23);
+    expect(prologuePages[0]?.text).toBe("这是序言之前的正文收尾处。");
+    expect(prologuePages[1]?.text.startsWith("Prologue")).toBe(true);
+    for (const slice of prologuePages) {
+      expect(prologueText.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+
+    const prologueSplit = "Once upon a time.\nPrologue: Dawn\nLong before the storm arrived.";
+    const prologueSplitPages = paginateWithOffsets(prologueSplit, 32);
+    expect(prologueSplitPages[0]?.text).toBe("Once upon a time.");
+    expect(prologueSplitPages[1]?.text.startsWith("Prologue: Dawn")).toBe(true);
+    for (const slice of prologueSplitPages) {
+      expect(prologueSplit.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+  });
+
+  it("keeps a heading on the page when there is no preceding body text or when line exceeds 40 chars", () => {
+    const onlyHeadingFirst = "第一章 启程\n这是很长很长的一段正文内容用来触发分页操作。";
+    const headingFirstPages = paginateWithOffsets(onlyHeadingFirst, 14);
+    expect(headingFirstPages[0]?.text.startsWith("第一章 启程")).toBe(true);
+
+    const longLine =
+      "正文结尾。\nChapter 1 This sentence is intentionally much longer than forty characters in total.\nNext line.";
+    const longPages = paginateWithOffsets(longLine, 26);
+    expect(longPages[0]?.text).toContain("Chapter 1");
+    for (const slice of longPages) {
+      expect(longLine.slice(slice.startOffset, slice.endOffset)).toBe(slice.text);
+    }
+  });
 });
 
 describe("extractToc", () => {

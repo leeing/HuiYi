@@ -14,6 +14,12 @@ class Settings(BaseSettings):
     SINGLE_USER_MODE: bool = False
     SINGLE_USER_NAME: str = "会意读者"
 
+    # PDF OCR settings (used for scanned/image-only PDF pages)
+    OCR_ENABLED: bool = True
+    OCR_MAX_PAGES: int = 50
+    OCR_RENDER_SCALE: float = 2.0
+    OCR_MIN_PAGE_TEXT_CHARS: int = 20
+
     # 书籍文件存储目录（相对于项目根目录）
     BOOKS_DIR: Path = Path(__file__).parent.parent.parent.parent / "static" / "books"
     PUBLIC_BOOKS_DIR: Path = (

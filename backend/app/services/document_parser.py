@@ -3,18 +3,126 @@
 from __future__ import annotations
 
 import html
+import importlib.util
 import logging
 import re
 import shutil
+import sys
+import threading
 from pathlib import Path
 from typing import Any
 from urllib.parse import unquote
+
+from app.core.config import settings
 
 logger = logging.getLogger("huiyi.document_parser")
 
 _TXT_ENCODINGS = ("utf-8-sig", "utf-8", "gb18030", "big5", "latin-1")
 
 _ITEM_DOCUMENT = 9
+
+_ocr_lock = threading.Lock()
+_ocr_engine: Any | None = None
+_ocr_unavailable: bool = False
+
+
+def reset_ocr_engine() -> None:
+    """Reset the cached OCR engine state (primarily for tests)."""
+    global _ocr_engine, _ocr_unavailable
+    with _ocr_lock:
+        _ocr_engine = None
+        _ocr_unavailable = False
+
+
+def _is_module_importable(module_name: str) -> bool:
+    if module_name in sys.modules:
+        return sys.modules[module_name] is not None
+    try:
+        return importlib.util.find_spec(module_name) is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def is_ocr_available() -> bool:
+    """Return True if optional PDF OCR dependencies appear available."""
+    if _ocr_unavailable:
+        return False
+    if _ocr_engine is not None:
+        return _is_module_importable("pypdfium2")
+    return _is_module_importable("rapidocr_onnxruntime") and _is_module_importable(
+        "pypdfium2"
+    )
+
+
+def _get_ocr_engine() -> Any | None:
+    """Lazily initialize and cache the optional RapidOCR engine."""
+    global _ocr_engine, _ocr_unavailable
+    if _ocr_engine is not None:
+        return _ocr_engine
+    if _ocr_unavailable:
+        return None
+    with _ocr_lock:
+        if _ocr_engine is not None:
+            return _ocr_engine
+        if _ocr_unavailable:
+            return None
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+
+            _ocr_engine = RapidOCR()
+            return _ocr_engine
+        except ImportError:
+            logger.info(
+                "Optional OCR dependency rapidocr-onnxruntime is unavailable; "
+                "skipping PDF OCR fallback"
+            )
+            _ocr_unavailable = True
+            return None
+        except Exception as exc:
+            logger.warning("Failed to initialize RapidOCR engine: %s", exc)
+            _ocr_unavailable = True
+            return None
+
+
+def _count_non_whitespace(text: str) -> int:
+    return len("".join(text.split()))
+
+
+def _ocr_pdf_page(
+    pdf_doc: Any,
+    page_idx: int,
+    ocr_engine: Any,
+    render_scale: float,
+) -> str:
+    """Render a PDF page to an RGB array and run OCR on it."""
+    import numpy as np
+
+    page = pdf_doc[page_idx]
+    try:
+        bitmap = page.render(scale=render_scale)
+        try:
+            pil_img = bitmap.to_pil()
+        finally:
+            if hasattr(bitmap, "close"):
+                bitmap.close()
+    finally:
+        if hasattr(page, "close"):
+            page.close()
+
+    if pil_img.mode != "RGB":
+        pil_img = pil_img.convert("RGB")
+    result, _elapse = ocr_engine(np.asarray(pil_img))
+    if not result:
+        return ""
+
+    lines: list[str] = []
+    for item in result:
+        if isinstance(item, (list, tuple)) and len(item) >= 2:
+            line_text = str(item[1]).strip()
+            if line_text:
+                lines.append(line_text)
+    return "\n".join(lines)
+
 
 # Compiled TOC heading patterns: (regex, default_level)
 _TOC_PATTERNS: list[tuple[re.Pattern[str], int]] = [
@@ -304,6 +412,7 @@ class DocumentParser:
     @staticmethod
     def _extract_pdf_with_toc(file_path: Path) -> tuple[str, list[dict[str, Any]]]:
         """Extract cleaned text and outline-assisted TOC from a PDF file."""
+        pdf_doc: Any | None = None
         try:
             from pypdf import PdfReader
 
@@ -317,13 +426,79 @@ class DocumentParser:
                     )
                     return "", []
 
+            ocr_attempted_init = False
+            ocr_engine: Any | None = None
+            ocr_pages_done = 0
+            ocr_pages_replaced = 0
+
             text_parts: list[str] = []
-            for page in reader.pages:
-                page_text = page.extract_text()
+            for page_idx, page in enumerate(reader.pages):
+                page_text = page.extract_text() or ""
+                embedded_non_ws = _count_non_whitespace(page_text)
+
+                if (
+                    embedded_non_ws < settings.OCR_MIN_PAGE_TEXT_CHARS
+                    and settings.OCR_ENABLED
+                    and ocr_pages_done < settings.OCR_MAX_PAGES
+                ):
+                    if not ocr_attempted_init:
+                        ocr_attempted_init = True
+                        ocr_engine = _get_ocr_engine()
+                        if ocr_engine is not None:
+                            try:
+                                import pypdfium2 as pdfium
+
+                                pdf_doc = pdfium.PdfDocument(str(file_path))
+                            except ImportError:
+                                logger.info(
+                                    "Optional OCR dependency pypdfium2 is unavailable; "
+                                    "skipping PDF OCR fallback"
+                                )
+                                pdf_doc = None
+                            except Exception as exc:
+                                logger.warning(
+                                    "Failed to open PDF for OCR rendering %s: %s",
+                                    file_path,
+                                    exc,
+                                )
+                                pdf_doc = None
+
+                    if ocr_engine is not None and pdf_doc is not None:
+                        ocr_pages_done += 1
+                        try:
+                            ocr_text = _ocr_pdf_page(
+                                pdf_doc,
+                                page_idx,
+                                ocr_engine,
+                                settings.OCR_RENDER_SCALE,
+                            )
+                            if (
+                                ocr_text
+                                and _count_non_whitespace(ocr_text) > embedded_non_ws
+                            ):
+                                page_text = ocr_text
+                                ocr_pages_replaced += 1
+                        except Exception as exc:
+                            logger.warning(
+                                "OCR failed on page %d of %s: %s",
+                                page_idx + 1,
+                                file_path,
+                                exc,
+                            )
+
                 if page_text:
                     cleaned_page = _clean_text(page_text)
                     if cleaned_page:
                         text_parts.append(cleaned_page)
+
+            if ocr_pages_done > 0:
+                logger.info(
+                    "PDF OCR processed %d page(s) (%d replaced) for %s",
+                    ocr_pages_done,
+                    ocr_pages_replaced,
+                    file_path,
+                )
+
             full_text = "\n\n".join(text_parts)
 
             native_titles: list[str] = []
@@ -341,6 +516,9 @@ class DocumentParser:
         except Exception as exc:  # pragma: no cover
             logger.error("PDF extraction failed for %s: %s", file_path, exc)
             return "", []
+        finally:
+            if pdf_doc is not None and hasattr(pdf_doc, "close"):
+                pdf_doc.close()
 
     @staticmethod
     def _extract_pdf(file_path: Path) -> str:
@@ -351,6 +529,7 @@ class DocumentParser:
     @staticmethod
     def _metadata_pdf(file_path: Path) -> dict[str, Any]:
         """Get metadata from PDF file."""
+        ocr_available = is_ocr_available()
         try:
             from pypdf import PdfReader
 
@@ -363,6 +542,7 @@ class DocumentParser:
                         "file_size": file_path.stat().st_size,
                         "pages": 0,
                         "encrypted": True,
+                        "ocr_available": ocr_available,
                     }
             pdf_meta: dict[str, Any] = reader.metadata or {}
             return {
@@ -370,10 +550,15 @@ class DocumentParser:
                 "pages": len(reader.pages),
                 "title": pdf_meta.get("/Title", ""),
                 "author": pdf_meta.get("/Author", ""),
+                "ocr_available": ocr_available,
             }
         except Exception as exc:  # pragma: no cover
             logger.error("PDF metadata extraction failed for %s: %s", file_path, exc)
-            return {"file_size": file_path.stat().st_size, "pages": 0}
+            return {
+                "file_size": file_path.stat().st_size,
+                "pages": 0,
+                "ocr_available": ocr_available,
+            }
 
     @staticmethod
     def extract_epub_with_toc(file_path: Path) -> tuple[str, list[dict[str, Any]]]:

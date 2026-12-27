@@ -112,4 +112,68 @@ describe("paginateWithOffsets", () => {
       );
     }
   });
+
+  it("moves trailing orphaned Chinese chapter heading to the next page", () => {
+    const content = `上一章正文内容继续写。\n\n第十一章 新起点\n${"新章节正文。".repeat(6)}`;
+    // limit 21 ends right after "第十一章 新起点\n"
+    const slices = paginateWithOffsets(content, 21);
+    expect(slices[0]?.text).toBe("上一章正文内容继续写。");
+    expect(slices[1]?.text.startsWith("第十一章 新起点")).toBe(true);
+    for (const slice of slices) {
+      expect(content.slice(slice.startOffset, slice.endOffset)).toBe(
+        slice.text,
+      );
+    }
+  });
+
+  it("moves trailing orphaned English chapter heading to the next page", () => {
+    const content = `Ending paragraph of previous part.\n\nChapter 2\n${"Opening text here. ".repeat(4)}`;
+    // limit 46 puts newline right after "Chapter 2"
+    const slices = paginateWithOffsets(content, 46);
+    expect(slices[0]?.text).toBe("Ending paragraph of previous part.");
+    expect(slices[1]?.text.startsWith("Chapter 2")).toBe(true);
+    for (const slice of slices) {
+      expect(content.slice(slice.startOffset, slice.endOffset)).toBe(
+        slice.text,
+      );
+    }
+  });
+
+  it("advances safely without looping when a heading is the entire page", () => {
+    const content = `第十一章 新起点\n${"正文内容持续推进。".repeat(4)}`;
+    // limit 10 breaks right after "第十一章 新起点\n" with no preceding body
+    const slices = paginateWithOffsets(content, 10);
+    expect(slices[0]?.text).toBe("第十一章 新起点");
+    expect(slices.length).toBeGreaterThan(1);
+    for (const slice of slices) {
+      expect(content.slice(slice.startOffset, slice.endOffset)).toBe(
+        slice.text,
+      );
+    }
+  });
+
+  it("moves stacked trailing headings together with the next chapter body", () => {
+    const content = `正文收尾。\n\nPart I\nChapter 1\n${"Next body text here. ".repeat(3)}`;
+    const slices = paginateWithOffsets(content, 24);
+    expect(slices[0]?.text).toBe("正文收尾。");
+    expect(slices[1]?.text.startsWith("Part I\nChapter 1")).toBe(true);
+    for (const slice of slices) {
+      expect(content.slice(slice.startOffset, slice.endOffset)).toBe(
+        slice.text,
+      );
+    }
+  });
+
+  it("does not backtrack for long prose lines (>40 chars) starting with Chapter", () => {
+    const longLine =
+      "Chapter 2 is referenced in this very long narrative sentence that exceeds forty characters.";
+    const content = `Intro line.\n${longLine}\nTrailing line.`;
+    const slices = paginateWithOffsets(content, 30);
+    expect(slices[0]?.text.includes("Chapter 2")).toBe(true);
+    for (const slice of slices) {
+      expect(content.slice(slice.startOffset, slice.endOffset)).toBe(
+        slice.text,
+      );
+    }
+  });
 });

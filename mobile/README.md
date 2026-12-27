@@ -49,11 +49,48 @@ pnpm ios
 pnpm web
 ```
 
-### 4. 类型检查与单元测试
+### 4. 应用图标与启动资源
+
+`mobile/assets/` 已内置符合会意东方宣纸美学的矢量栅格化 PNG 资源，并已在 `app.json` 中完成挂载：
+
+- `assets/icon.png`（1024×1024，RGB）：应用主图标（宣纸底纹、朱砂「意」字印章与线装书意象）
+- `assets/adaptive-icon.png`（1024×1024，RGBA）：Android 自适应图标前景（居中置于安全区内）
+- `assets/splash-icon.png`（1024×1024，RGBA）：启动页透明徽标与「会意」衬线字标
+- `assets/favicon.png`（64×64，RGBA）：Web 预览站点图标
+
+### 5. 类型检查、测试与打包验证
 
 ```bash
 pnpm typecheck
 pnpm test
+pnpm bundle:check
 ```
 
-单元测试仅针对纯 TypeScript 核心模块（API 客户端、分页与目录提取、设计令牌），在 Node 环境中快速运行，不依赖原生运行时。
+- `pnpm test` 默认使用进程内有状态 Mock Backend 运行单元测试与端到端 API 集成测试，无需外部依赖即可快速通过。
+- 若需针对真实启动的 FastAPI 后端执行全链路集成测试，可设置 `HUIYI_LIVE_API_URL`：
+
+```bash
+HUIYI_LIVE_API_URL=http://127.0.0.1:8000 pnpm test
+```
+
+- `pnpm bundle:check` 会执行 `expo export --platform android --output-dir .expo/bundle-check`，验证真实 Metro JS 打包与静态资源解析无误。
+
+### 6. EAS Build 云端构建
+
+项目已提供 `eas.json` 构建配置（`cli.version >= 14.0.0`，远程版本源 `appVersionSource: "remote"`）：
+
+```bash
+# 安装并登录 EAS CLI
+npm install -g eas-cli
+eas login
+
+# 开发客户端（内部分发）
+eas build --profile development --platform all
+
+# Android 内测 APK
+eas build --profile preview --platform android
+
+# 正式发布构建（自动递增版本号）
+eas build --profile production --platform all
+```
+

@@ -171,4 +171,24 @@ describe("AiOverlay", () => {
       await screen.findByText("这是一个测试 AI 回复。"),
     ).toBeInTheDocument();
   });
+
+  it("positions dialog below the reader header and closes on backdrop click", async () => {
+    const onClose = vi.fn();
+    render(<AiOverlay selectedText="" bookContext="论语" onClose={onClose} />, {
+      wrapper: makeWrapper(),
+    });
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog.className).toContain("top-14");
+    expect(dialog.className).toContain("sm:top-16");
+    expect(dialog.className).toContain("md:top-16");
+    expect(dialog.className).not.toContain("inset-0");
+    expect(dialog.className).not.toContain("m-auto");
+    expect(dialog.className).not.toContain("md:inset-y-4");
+
+    const backdrop = screen.getByRole("button", { name: "收起伴读" });
+    expect(backdrop.className).toContain("top-14");
+    await userEvent.click(backdrop);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
